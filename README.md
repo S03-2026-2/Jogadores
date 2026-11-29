@@ -9,11 +9,13 @@ Cadastrar os jogadores no sistema e fornecer uma interface para que as demais ap
 
 ## Como executar
 
-Local (precisa de Java 21; defina `JWT_SECRET` e, se preciso, `BROKER_URL`):
+Local, perfil `dev` (precisa de Java 21; já traz uma chave JWT de desenvolvimento e cria o admin `admin@jogadores.local` / `admin123`):
 
 ```
-./mvnw spring-boot:run
+./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 ```
+
+Sem o perfil `dev`, defina `JWT_SECRET` (obrigatória) e, se quiser um administrador inicial, `ADMIN_EMAIL` e `ADMIN_SENHA`. `BROKER_URL` é opcional.
 
 Docker:
 

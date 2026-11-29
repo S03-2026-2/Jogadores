@@ -56,6 +56,13 @@ public class Jogador {
         this.dados = new DadosJogador("");
     }
 
+    // Único caminho para criar um ADMIN: usado pela carga inicial (CargaAdmin)
+    public static Jogador criarAdmin(String nome, String email, String senha, CodificadorSenha codificador) {
+        Jogador admin = new Jogador(nome, email, senha, codificador);
+        admin.papel = Papel.ADMIN;
+        return admin;
+    }
+
     public boolean senhaConfere(String senha, CodificadorSenha codificador) {
         return credencial.isAtiva() && credencial.confere(senha, codificador);
     }

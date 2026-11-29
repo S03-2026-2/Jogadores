@@ -6,5 +6,7 @@ services:
     environment:
       JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no .env}
       BROKER_URL: ${BROKER_URL:-http://host.docker.internal:8000}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_SENHA: ${ADMIN_SENHA:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
