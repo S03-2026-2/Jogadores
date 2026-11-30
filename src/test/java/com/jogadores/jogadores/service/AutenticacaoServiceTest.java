@@ -10,6 +10,7 @@ import com.jogadores.jogadores.model.Papel;
 import com.jogadores.jogadores.repository.JogadorRepository;
 import com.jogadores.jogadores.security.JogadorAutenticado;
 import com.jogadores.jogadores.security.TokenProvider;
+import com.jogadores.jogadores.security.DadosToken;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -85,8 +86,7 @@ class AutenticacaoServiceTest {
 
     @Test
     void tokenAusenteOuAssinaturaInvalidaNaoEValido() {
-        when(tokenProvider.validarToken("ruim")).thenReturn(false);
-
+        when(tokenProvider.lerToken("ruim")).thenReturn(Optional.empty());
         assertFalse(service.validarToken(null).valido());
         assertFalse(service.validarToken("ruim").valido());
     }
@@ -125,11 +125,64 @@ class AutenticacaoServiceTest {
 
     private void tokenAceito(boolean aceito) {
         LocalDateTime emitidoEm = LocalDateTime.of(2026, 11, 5, 10, 0);
-        when(tokenProvider.validarToken("abc")).thenReturn(true);
-        when(tokenProvider.extrairJogadorId("abc")).thenReturn(1);
-        when(tokenProvider.extrairPapel("abc")).thenReturn(Papel.JOGADOR);
-        when(tokenProvider.extrairEmitidoEm("abc")).thenReturn(emitidoEm);
+        when(tokenProvider.lerToken("abc")).thenReturn(Optional.of(new DadosToken(1, Papel.JOGADOR, emitidoEm)));
         when(repository.findById(1)).thenReturn(Optional.of(jogador));
         when(jogador.aceitaTokenEmitidoEm(emitidoEm)).thenReturn(aceito);
+    }
+
+    @Test
+    void loginComEmailVazioDeveFalhar() {
+        assertThrows(IllegalArgumentException.class,
+            () -> service.autenticar(
+                new LoginRequest("", "senha123")
+            ));
+
+        verify(repository, never()).findByEmail(any());
+    }
+
+    @Test
+    void loginComSenhaVaziaDeveFalhar() {
+        assertThrows(IllegalArgumentException.class,
+            () -> service.autenticar(
+                new LoginRequest("ash@pallet.com", "")
+            ));
+
+        verify(repository, never()).findByEmail(any());
+    }
+
+    @Test
+    void redefinirSenhaComNovaSenhaVaziaDeveFalhar() {
+        assertThrows(IllegalArgumentException.class,
+            () -> service.redefinirSenha(
+                new JogadorAutenticado(1, Papel.JOGADOR),
+                new RedefinirSenhaRequest("atual", "")
+            ));
+
+        verify(jogador, never()).alterarSenha(any(), any());
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void redefinirSenhaComSenhaAtualNulaDeveFalhar() {
+        assertThrows(IllegalArgumentException.class,
+            () -> service.redefinirSenha(
+                new JogadorAutenticado(1, Papel.JOGADOR),
+                new RedefinirSenhaRequest(null, "nova")
+            ));
+
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void autenticacaoDeveUtilizarPapelAtualDoBanco() {
+
+        tokenAceito(true);
+        LocalDateTime emitidoEm = LocalDateTime.of(2026, 11, 5, 10, 0);
+
+        when(tokenProvider.lerToken("abc")).thenReturn(Optional.of(new DadosToken(1, Papel.ADMIN, emitidoEm)));
+        when(jogador.getPapel()).thenReturn(Papel.JOGADOR);
+        JogadorAutenticado autenticado = service.autenticarToken("abc");
+
+        assertEquals(Papel.JOGADOR, autenticado.papel());
     }
 }

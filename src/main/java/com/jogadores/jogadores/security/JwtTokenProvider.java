@@ -18,6 +18,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.Optional;
 
 @Component
 public class JwtTokenProvider implements TokenProvider {
@@ -60,17 +61,7 @@ public class JwtTokenProvider implements TokenProvider {
 
     @Override
     public boolean validarToken(String token) {
-
-        try {
-
-            extrairClaims(token);
-
-            return true;
-
-        } catch (JwtException | IllegalArgumentException e) {
-
-            return false;
-        }
+        return lerToken(token).isPresent();
     }
 
     @Override
@@ -116,5 +107,33 @@ public class JwtTokenProvider implements TokenProvider {
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
+    }
+
+    @Override
+    public Optional<DadosToken> lerToken(String token) {
+        try {
+            Claims claims = extrairClaims(token);
+
+            int jogadorId = Integer.parseInt(claims.getSubject());
+            String papelToken = claims.get("papel", String.class);
+
+            if (jogadorId <= 0 || papelToken == null || claims.getExpiration() == null) {
+                return Optional.empty();
+            }
+
+            Papel papel = Papel.valueOf(papelToken);
+            Long emitidoEmMs = claims.get(CLAIM_EMITIDO_EM_MS, Long.class);
+
+            if (emitidoEmMs == null && claims.getIssuedAt() == null) {
+                return Optional.empty();
+            }
+
+            Instant emitidoEm = emitidoEmMs != null ? Instant.ofEpochMilli(emitidoEmMs) : claims.getIssuedAt().toInstant();
+            LocalDateTime dataEmissao = LocalDateTime.ofInstant(emitidoEm, ZoneId.systemDefault());
+            return Optional.of(new DadosToken(jogadorId, papel, dataEmissao));
+
+        } catch (JwtException | IllegalArgumentException e) {
+            return Optional.empty();
+        }
     }
 }

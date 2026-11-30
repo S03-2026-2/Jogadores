@@ -2,6 +2,7 @@ package com.jogadores.jogadores.security;
 
 import com.jogadores.jogadores.model.Papel;
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 public interface TokenProvider {
 
@@ -14,4 +15,6 @@ public interface TokenProvider {
     Papel extrairPapel(String token);
 
     LocalDateTime extrairEmitidoEm(String token);
+
+    Optional<DadosToken> lerToken(String token);
 }
