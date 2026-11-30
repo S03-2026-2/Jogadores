@@ -60,7 +60,7 @@ public class AutorizacaoService {
 
         boolean podeAgirSobreAlvo =
         podeAgirSobreAlvo(solicitante, acao, jogadorIdAlvo);
-        
+
         return new AutorizacaoResponse(
                 solicitante.jogadorId(),
                 acao,

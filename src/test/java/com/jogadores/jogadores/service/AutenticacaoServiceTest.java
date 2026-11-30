@@ -125,7 +125,7 @@ class AutenticacaoServiceTest {
 
     private void tokenAceito(boolean aceito) {
         LocalDateTime emitidoEm = LocalDateTime.of(2026, 11, 5, 10, 0);
-        when(tokenProvider.lerToken("abc")).thenReturn(Optional.of(new DadosToken(1, Papel.JOGADOR, emitidoEm))); 
+        when(tokenProvider.lerToken("abc")).thenReturn(Optional.of(new DadosToken(1, Papel.JOGADOR, emitidoEm)));
         when(repository.findById(1)).thenReturn(Optional.of(jogador));
         when(jogador.aceitaTokenEmitidoEm(emitidoEm)).thenReturn(aceito);
     }
@@ -175,7 +175,7 @@ class AutenticacaoServiceTest {
 
     @Test
     void autenticacaoDeveUtilizarPapelAtualDoBanco() {
-     
+
         tokenAceito(true);
         LocalDateTime emitidoEm = LocalDateTime.of(2026, 11, 5, 10, 0);
 

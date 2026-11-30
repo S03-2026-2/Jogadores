@@ -62,7 +62,7 @@ public class AutenticacaoService {
         return new TokenResponse(
             token, "Bearer", expiraEm, jogador.getId()
         );
-    }    
+    }
 
     public ValidacaoTokenResponse validarToken(String token) {
         return lerToken(token)
