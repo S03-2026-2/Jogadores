@@ -236,4 +236,40 @@ class SegurancaIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.permitida").value(false));
     }
+
+    @Test
+    void swaggerDeveSerPublico() throws Exception {
+        mockMvc.perform(get("/swagger-ui.html"))
+            .andExpect(status().is3xxRedirection());
+    }
+
+    @Test
+    void documentacaoApiDeveSerPublica() throws Exception {
+        mockMvc.perform(get("/v3/api-docs"))
+            .andExpect(status().isOk());
+    }
+
+    @Test
+    void validacaoSemTokenDeveRetornarInvalido()
+        throws Exception {
+
+        mockMvc.perform(get("/auth/validar"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.valido").value(false));
+    }
+
+    @Test
+    void redefinirSenhaSemTokenRetorna401()
+        throws Exception {
+
+        mockMvc.perform(put("/auth/senha")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {
+                    "senhaAtual": "senha123",
+                    "novaSenha": "novaSenha123"
+                }
+            """))
+            .andExpect(status().isUnauthorized());
+    }
 }
