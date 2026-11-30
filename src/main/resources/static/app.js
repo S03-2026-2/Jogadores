@@ -5,6 +5,9 @@ const CHAVE_SESSAO = "jogadores.sessao";
 
 const $ = (id) => document.getElementById(id);
 
+// Ações sobre um jogador específico: o AutorizacaoService exige o jogador-alvo nelas.
+const ACOES_COM_ALVO = ["CONSULTAR_DADOS", "ATUALIZAR_DADOS", "REDEFINIR_SENHA"];
+
 function lerSessao() {
     try {
         return JSON.parse(sessionStorage.getItem(CHAVE_SESSAO));
@@ -19,6 +22,7 @@ function salvarSessao(sessao) {
 
 function limparSessao() {
     sessionStorage.removeItem(CHAVE_SESSAO);
+    limparPainel();
 }
 
 function mostrarMensagem(texto, tipo = "sucesso") {
@@ -101,6 +105,8 @@ async function carregarPainel() {
             dd.textContent = valor;
             dl.append(dt, dd);
         }
+
+        $("form-preferencias").preferencias.value = jogador.preferencias || "";
 
         const ehAdmin = jogador.papel === "ADMIN";
         $("painel-admin").hidden = !ehAdmin;
@@ -205,6 +211,27 @@ $("form-autorizacao").addEventListener("submit", async (e) => {
     }
 });
 
+// Remove da tela tudo o que veio da sessão, para não aparecer ao entrar com outro usuário.
+function limparPainel() {
+    $("dados-jogador").replaceChildren();
+    $("lista-jogadores").replaceChildren();
+    $("painel-admin").hidden = true;
+    $("resultado-autorizacao").hidden = true;
+    $("form-preferencias").reset();
+    $("form-senha").reset();
+    $("form-autorizacao").reset();
+    atualizarCampoAlvo();
+}
+
+function atualizarCampoAlvo() {
+    const form = $("form-autorizacao");
+    const exige = ACOES_COM_ALVO.includes(form.acao.value);
+    form.jogadorIdAlvo.required = exige;
+    $("rotulo-alvo").textContent = exige ? "Jogador-alvo (obrigatório)" : "Jogador-alvo (opcional)";
+}
+
+$("form-autorizacao").acao.addEventListener("change", atualizarCampoAlvo);
+
 $("botao-sair").addEventListener("click", () => {
     limparSessao();
     trocarAba("login");
@@ -215,4 +242,5 @@ $("botao-listar").addEventListener("click", listarJogadores);
 
 document.querySelectorAll(".aba").forEach((b) => b.addEventListener("click", () => trocarAba(b.dataset.aba)));
 
+atualizarCampoAlvo();
 mostrarTela();

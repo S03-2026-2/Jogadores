@@ -5,7 +5,8 @@ import com.jogadores.jogadores.model.Papel;
 
 import java.time.LocalDateTime;
 
-public record JogadorResponse(int id, String nome, String email, Papel papel, LocalDateTime dataCriacao) {
+public record JogadorResponse(int id, String nome, String email, Papel papel, String preferencias,
+                              LocalDateTime dataCriacao) {
 
     public static JogadorResponse de(Jogador jogador) {
         return new JogadorResponse(
@@ -13,6 +14,7 @@ public record JogadorResponse(int id, String nome, String email, Papel papel, Lo
                 jogador.getNome(),
                 jogador.getEmail(),
                 jogador.getPapel(),
+                jogador.getDados().getPreferencias(),
                 jogador.getDados().getDataCriacao());
     }
 }
