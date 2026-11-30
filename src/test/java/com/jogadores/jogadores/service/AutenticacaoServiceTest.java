@@ -132,4 +132,64 @@ class AutenticacaoServiceTest {
         when(repository.findById(1)).thenReturn(Optional.of(jogador));
         when(jogador.aceitaTokenEmitidoEm(emitidoEm)).thenReturn(aceito);
     }
+
+    @Test
+    void loginComEmailVazioDeveFalhar() {
+        assertThrows(IllegalArgumentException.class,
+            () -> service.autenticar(
+                new LoginRequest("", "senha123")
+            ));
+
+        verify(repository, never()).findByEmail(any());
+    }
+
+    @Test
+    void loginComSenhaVaziaDeveFalhar() {
+        assertThrows(IllegalArgumentException.class,
+            () -> service.autenticar(
+                new LoginRequest("ash@pallet.com", "")
+            ));
+
+        verify(repository, never()).findByEmail(any());
+    }
+
+    @Test
+    void redefinirSenhaComNovaSenhaVaziaDeveFalhar() {
+        assertThrows(IllegalArgumentException.class,
+            () -> service.redefinirSenha(
+                new JogadorAutenticado(1, Papel.JOGADOR),
+                new RedefinirSenhaRequest("atual", "")
+            ));
+
+        verify(jogador, never()).alterarSenha(any(), any());
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void redefinirSenhaComSenhaAtualNulaDeveFalhar() {
+        assertThrows(IllegalArgumentException.class,
+            () -> service.redefinirSenha(
+                new JogadorAutenticado(1, Papel.JOGADOR),
+                new RedefinirSenhaRequest(null, "nova")
+            ));
+
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void autenticacaoDeveUtilizarPapelAtualDoBanco() {
+        tokenAceito(true);
+
+        when(tokenProvider.extrairPapel("abc"))
+            .thenReturn(Papel.ADMIN);
+
+        when(jogador.getPapel())
+            .thenReturn(Papel.JOGADOR);
+
+        JogadorAutenticado autenticado =
+            service.autenticarToken("abc");
+
+        assertEquals(Papel.JOGADOR, autenticado.papel());
+    }
+
 }

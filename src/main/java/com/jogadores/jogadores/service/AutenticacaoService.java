@@ -36,16 +36,32 @@ public class AutenticacaoService {
     }
 
     public TokenResponse autenticar(LoginRequest req) {
-        // A mesma mensagem para e-mail e senha não revela quais e-mails estão cadastrados
-        Jogador jogador = jogadorRepository.findByEmail(req.email())
-                .filter(j -> j.senhaConfere(req.senha(), codificadorSenha))
-                .orElseThrow(() -> new AutenticacaoException("E-mail ou senha incorretos"));
+        if (req == null) {
+            throw new IllegalArgumentException(
+                "Corpo da requisição é obrigatório"
+            );
+        }
 
-        String token = tokenProvider.gerarToken(jogador.getId(), jogador.getPapel());
-        LocalDateTime expiraEm = LocalDateTime.now().plusMinutes(expiracaoMinutos);
+        String email = obrigatorio(req.email(), "email").strip();
+        String senha = obrigatorio(req.senha(), "senha");
 
-        return new TokenResponse(token, "Bearer", expiraEm, jogador.getId());
-    }
+        Jogador jogador = jogadorRepository.findByEmail(email)
+            .filter(j -> j.senhaConfere(senha, codificadorSenha))
+            .orElseThrow(() -> new AutenticacaoException(
+                    "E-mail ou senha incorretos"
+            ));
+
+        String token = tokenProvider.gerarToken(
+            jogador.getId(), jogador.getPapel()
+        );
+
+        LocalDateTime expiraEm =
+            LocalDateTime.now().plusMinutes(expiracaoMinutos);
+
+        return new TokenResponse(
+            token, "Bearer", expiraEm, jogador.getId()
+        );
+    }    
 
     public ValidacaoTokenResponse validarToken(String token) {
         return lerToken(token)
@@ -59,12 +75,34 @@ public class AutenticacaoService {
     }
 
     @Transactional
-    public void redefinirSenha(JogadorAutenticado solicitante, RedefinirSenhaRequest req) {
-        Jogador jogador = jogadorRepository.findById(solicitante.jogadorId())
-                .filter(j -> j.senhaConfere(req.senhaAtual(), codificadorSenha))
-                .orElseThrow(() -> new AutenticacaoException("Senha atual incorreta"));
+    public void redefinirSenha(
+        JogadorAutenticado solicitante,
+        RedefinirSenhaRequest req) {
 
-        jogador.alterarSenha(req.novaSenha(), codificadorSenha);
+        if (req == null) {
+            throw new IllegalArgumentException(
+                "Corpo da requisição é obrigatório"
+            );
+        }
+
+        String senhaAtual = obrigatorio(
+            req.senhaAtual(), "senhaAtual"
+        );
+
+        String novaSenha = obrigatorio(
+            req.novaSenha(), "novaSenha"
+        );
+
+        Jogador jogador = jogadorRepository
+            .findById(solicitante.jogadorId())
+            .filter(j -> j.senhaConfere(
+                senhaAtual, codificadorSenha
+            ))
+            .orElseThrow(() -> new AutenticacaoException(
+                "Senha atual incorreta"
+            ));
+
+        jogador.alterarSenha(novaSenha, codificadorSenha);
         jogadorRepository.save(jogador);
     }
 
@@ -78,7 +116,17 @@ public class AutenticacaoService {
 
         // Tokens emitidos antes da última troca de senha deixam de valer
         return jogadorRepository.findById(jogadorId)
-                .filter(j -> j.aceitaTokenEmitidoEm(emitidoEm))
-                .map(j -> new JogadorAutenticado(jogadorId, tokenProvider.extrairPapel(token)));
+            .filter(j -> j.aceitaTokenEmitidoEm(emitidoEm))
+            .map(j -> new JogadorAutenticado(jogadorId, j.getPapel())); 
+    }
+
+    private String obrigatorio(String valor, String campo) {
+        if (valor == null || valor.isBlank()) {
+            throw new IllegalArgumentException(
+                "Campo obrigatório: " + campo
+            );
+        }
+
+        return valor;
     }
 }
