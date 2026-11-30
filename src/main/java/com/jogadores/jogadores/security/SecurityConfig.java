@@ -13,7 +13,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 
 /**
- * Rotas públicas: cadastro, login, validação de token e documentação.
+ * Rotas públicas: SPA (arquivos estáticos), cadastro, login, validação de token e documentação.
  * Todas as outras exigem um JWT válido; sem ele, a resposta é 401.
  */
 @Configuration
@@ -32,6 +32,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(rotas -> rotas
                         .requestMatchers(HttpMethod.POST, "/jogadores", "/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/auth/validar").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/", "/index.html", "/app.js", "/style.css").permitAll()
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**", "/error").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e.authenticationEntryPoint(

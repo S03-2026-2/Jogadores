@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Jogadores</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+    <header>
+        <h1>Jogadores</h1>
+        <p class="sub">Cadastro, login e autorização do ecossistema de cartas</p>
+    </header>
+
+    <div id="mensagem" class="mensagem" role="status" hidden></div>
+
+    <!-- Visitante: login e cadastro -->
+    <section id="tela-entrada">
+        <nav class="abas">
+            <button type="button" class="aba ativa" data-aba="login">Entrar</button>
+            <button type="button" class="aba" data-aba="cadastro">Cadastrar</button>
+        </nav>
+
+        <form id="form-login" class="cartao" method="post">
+            <label>E-mail <input name="email" type="email" required autocomplete="username"></label>
+            <label>Senha <input name="senha" type="password" required autocomplete="current-password"></label>
+            <button type="submit">Entrar</button>
+        </form>
+
+        <form id="form-cadastro" class="cartao" method="post" hidden>
+            <label>Nome <input name="nome" required></label>
+            <label>E-mail <input name="email" type="email" required autocomplete="username"></label>
+            <label>Senha <input name="senha" type="password" required autocomplete="new-password"></label>
+            <button type="submit">Cadastrar</button>
+        </form>
+    </section>
+
+    <!-- Jogador autenticado -->
+    <section id="tela-painel" hidden>
+        <div class="cartao">
+            <div class="linha">
+                <h2>Meus dados</h2>
+                <button type="button" id="botao-sair" class="secundario">Sair</button>
+            </div>
+            <dl id="dados-jogador"></dl>
+        </div>
+
+        <form id="form-preferencias" class="cartao" method="post">
+            <h2>Preferências</h2>
+            <label>Preferências <textarea name="preferencias" rows="2" placeholder="Ex.: tipo favorito, formato de partida"></textarea></label>
+            <button type="submit">Salvar</button>
+        </form>
+
+        <form id="form-senha" class="cartao" method="post">
+            <h2>Trocar senha</h2>
+            <label>Senha atual <input name="senhaAtual" type="password" required autocomplete="current-password"></label>
+            <label>Nova senha <input name="novaSenha" type="password" required autocomplete="new-password"></label>
+            <button type="submit">Trocar senha</button>
+            <p class="dica">Depois da troca, o token atual deixa de valer e é preciso entrar de novo.</p>
+        </form>
+
+        <form id="form-autorizacao" class="cartao" method="post">
+            <h2>Verificar autorização</h2>
+            <label>Ação
+                <select name="acao">
+                    <option>CONSULTAR_DADOS</option>
+                    <option>ATUALIZAR_DADOS</option>
+                    <option>REDEFINIR_SENHA</option>
+                    <option>CONSULTAR_CARTAS</option>
+                    <option>PROPOR_TROCA</option>
+                    <option>SOLICITAR_PARTIDA</option>
+                    <option>ACESSAR_PAINEL_ADMIN</option>
+                </select>
+            </label>
+            <label><span id="rotulo-alvo">Jogador-alvo</span> <input name="jogadorIdAlvo" type="number" min="1"></label>
+            <button type="submit">Verificar</button>
+            <p id="resultado-autorizacao" class="resultado" hidden></p>
+        </form>
+
+        <div id="painel-admin" class="cartao" hidden>
+            <div class="linha">
+                <h2>Painel admin: jogadores</h2>
+                <button type="button" id="botao-listar" class="secundario">Atualizar</button>
+            </div>
+            <table>
+                <thead><tr><th>ID</th><th>Nome</th><th>E-mail</th><th>Papel</th></tr></thead>
+                <tbody id="lista-jogadores"></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
