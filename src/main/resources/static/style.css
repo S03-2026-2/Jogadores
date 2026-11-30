@@ -11,6 +11,9 @@
 
 * { box-sizing: border-box; }
 
+/* Garante que o atributo hidden esconda o elemento mesmo com display definido no CSS (ex.: form.cartao) */
+[hidden] { display: none !important; }
+
 body {
     margin: 0;
     background: var(--fundo);
