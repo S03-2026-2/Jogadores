@@ -60,8 +60,23 @@
             <p class="dica">Depois da troca, o token atual deixa de valer e é preciso entrar de novo.</p>
         </form>
 
+        <!-- Visível só para ADMIN -->
+        <div id="painel-admin" hidden>
+        <div class="cartao">
+            <div class="linha">
+                <h2>Painel admin: jogadores</h2>
+                <button type="button" id="botao-listar" class="secundario">Atualizar</button>
+            </div>
+            <table>
+                <thead><tr><th>ID</th><th>Nome</th><th>E-mail</th><th>Papel</th></tr></thead>
+                <tbody id="lista-jogadores"></tbody>
+            </table>
+        </div>
+
+        <!-- Ferramenta de teste do endpoint usado pelas outras aplicações (POST /autorizacoes/verificar) -->
         <form id="form-autorizacao" class="cartao" method="post">
-            <h2>Verificar autorização</h2>
+            <h2>Painel admin: testar permissões</h2>
+            <p class="dica">Consulta a mesma rota que as outras aplicações usam, com o token do admin logado.</p>
             <label>Ação
                 <select name="acao">
                     <option>CONSULTAR_DADOS</option>
@@ -77,16 +92,6 @@
             <button type="submit">Verificar</button>
             <p id="resultado-autorizacao" class="resultado" hidden></p>
         </form>
-
-        <div id="painel-admin" class="cartao" hidden>
-            <div class="linha">
-                <h2>Painel admin: jogadores</h2>
-                <button type="button" id="botao-listar" class="secundario">Atualizar</button>
-            </div>
-            <table>
-                <thead><tr><th>ID</th><th>Nome</th><th>E-mail</th><th>Papel</th></tr></thead>
-                <tbody id="lista-jogadores"></tbody>
-            </table>
         </div>
     </section>
 </main>
