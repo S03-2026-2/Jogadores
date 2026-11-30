@@ -72,7 +72,7 @@ class JogadorServiceTest {
         JogadorResponse resposta = service.cadastrarJogador(
                 new CadastroJogadorRequest(" Ash ", "ash@pallet.com", "pikachu123"));
 
-        assertEquals(new JogadorResponse(1, "Ash", "ash@pallet.com", Papel.JOGADOR, CRIACAO), resposta);
+        assertEquals(new JogadorResponse(1, "Ash", "ash@pallet.com", Papel.JOGADOR, null, CRIACAO), resposta);
         verify(eventPublisher).publicar(new JogadorCadastradoEvent(1, "Ash", "ash@pallet.com", CRIACAO));
     }
 
