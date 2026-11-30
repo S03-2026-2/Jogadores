@@ -115,4 +115,56 @@ class AutorizacaoServiceTest {
 
         assertEquals(HttpStatus.BAD_REQUEST, erro.getStatusCode());
     }
+
+    @Test
+    void jogadorPodeRedefinirPropriaSenha() {
+        tokenDe(1, Papel.JOGADOR);
+
+        when(repository.existsByPapelAndAcao(
+            Papel.JOGADOR, Acao.REDEFINIR_SENHA
+        )).thenReturn(true);
+
+        assertTrue(service.verificarAutorizacao(
+            TOKEN, Acao.REDEFINIR_SENHA, 1
+        ).permitida());
+    }
+
+    @Test
+    void jogadorNaoPodeRedefinirSenhaDeOutro() {
+        tokenDe(1, Papel.JOGADOR);
+
+        when(repository.existsByPapelAndAcao(
+            Papel.JOGADOR, Acao.REDEFINIR_SENHA
+        )).thenReturn(true);
+
+        assertFalse(service.verificarAutorizacao(
+            TOKEN, Acao.REDEFINIR_SENHA, 2
+        ).permitida());
+    }
+
+    @Test
+    void adminPodeRedefinirPropriaSenha() {
+        tokenDe(9, Papel.ADMIN);
+
+        when(repository.existsByPapelAndAcao(
+            Papel.ADMIN, Acao.REDEFINIR_SENHA
+        )).thenReturn(true);
+
+        assertTrue(service.verificarAutorizacao(
+            TOKEN, Acao.REDEFINIR_SENHA, 9
+        ).permitida());
+    }
+
+    @Test
+    void adminNaoPodeRedefinirSenhaDeOutro() {
+        tokenDe(9, Papel.ADMIN);
+
+        when(repository.existsByPapelAndAcao(
+            Papel.ADMIN, Acao.REDEFINIR_SENHA
+        )).thenReturn(true);
+
+        assertFalse(service.verificarAutorizacao(
+            TOKEN, Acao.REDEFINIR_SENHA, 2
+        ).permitida());
+    }
 }

@@ -215,4 +215,25 @@ class SegurancaIntegrationTest {
 
         return JsonPath.read(resposta, "$.token");
     }
+
+    @Test
+    void autorizacaoNegaAdminRedefinirSenhaDeOutro()
+        throws Exception {
+
+        String token = login(
+            "admin@teste.local", "senha-de-teste"
+        );
+
+        mockMvc.perform(post("/autorizacoes/verificar")
+            .header("Authorization", "Bearer " + token)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {
+                    "acao": "REDEFINIR_SENHA",
+                    "jogadorIdAlvo": %d
+                }
+            """.formatted(jogador.getId())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.permitida").value(false));
+    }
 }
