@@ -50,3 +50,7 @@ buildNumber.properties
 
 # Segredos locais do Docker Compose
 .env
+
+# Configurações locais do IntelliJ
+.idea/
+*.iml
