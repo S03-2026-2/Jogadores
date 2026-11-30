@@ -107,4 +107,29 @@ class JwtTokenProviderTest {
         assertFalse(emitidoEm.isBefore(antes));
         assertFalse(emitidoEm.isAfter(depois));
     }
+
+    @Test
+    void deveLerDadosDeTokenValido() {
+        String token = tokenProvider.gerarToken(
+            1, Papel.JOGADOR
+        );
+
+        DadosToken dados = tokenProvider.lerToken(token).orElseThrow();
+
+        assertEquals(1, dados.jogadorId());
+        assertEquals(Papel.JOGADOR, dados.papel());
+        assertNotNull(dados.emitidoEm());
+    }
+
+    @Test
+    void leituraDeTokenInvalidoDeveRetornarVazio() {
+        assertTrue(
+            tokenProvider.lerToken("token-invalido").isEmpty()
+        );
+    }
+
+    @Test
+    void leituraDeTokenNuloDeveRetornarVazio() {
+        assertTrue(tokenProvider.lerToken(null).isEmpty());
+    }
 }

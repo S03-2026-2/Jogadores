@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
+
 @Service
 public class AutenticacaoService {
 
@@ -107,17 +108,17 @@ public class AutenticacaoService {
     }
 
     private Optional<JogadorAutenticado> lerToken(String token) {
-        if (token == null || !tokenProvider.validarToken(token)) {
+
+        if (token == null || token.isBlank()) {
             return Optional.empty();
         }
 
-        int jogadorId = tokenProvider.extrairJogadorId(token);
-        LocalDateTime emitidoEm = tokenProvider.extrairEmitidoEm(token);
-
-        // Tokens emitidos antes da última troca de senha deixam de valer
-        return jogadorRepository.findById(jogadorId)
-            .filter(j -> j.aceitaTokenEmitidoEm(emitidoEm))
-            .map(j -> new JogadorAutenticado(jogadorId, j.getPapel())); 
+        return tokenProvider.lerToken(token)
+            .flatMap(dados -> jogadorRepository
+            .findById(dados.jogadorId())
+            .filter(j -> j.aceitaTokenEmitidoEm(dados.emitidoEm()))
+            .map(j -> new JogadorAutenticado(dados.jogadorId(), j.getPapel()))
+        );
     }
 
     private String obrigatorio(String valor, String campo) {
